@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { apiFetch } from "./api";
 import { buttonClass, Field, inputClass, panelClass } from "./PortalShell";
 
@@ -26,7 +27,12 @@ const initialDraft: RegisterDraft = {
   },
 };
 
+type RegisterResponse = {
+  redirectTo: string;
+};
+
 export default function RegisterForm() {
+  const router = useRouter();
   const [draft, setDraft] = useState<RegisterDraft>(() => {
     if (typeof window === "undefined") return initialDraft;
     const saved = localStorage.getItem("isjf_school_registration_draft");
@@ -51,14 +57,14 @@ export default function RegisterForm() {
     setSubmitting(true);
     setStatus("");
     try {
-      await apiFetch("/api/register", {
+      const response = await apiFetch<RegisterResponse>("/api/register", {
         method: "POST",
-        body: JSON.stringify({ school: draft.school }),
+        body: JSON.stringify({ schools: draft.school }),
       });
 
       localStorage.removeItem("isjf_school_registration_draft");
       setDraft(initialDraft);
-      setStatus("School registered. Principal login credentials have been emailed.");
+      router.push(response.redirectTo);
     } catch (error) {
       setStatus((error as Error).message);
     } finally {

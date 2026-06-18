@@ -152,7 +152,7 @@ export default function SchoolDashboard({ mode }: { mode: "principal" | "coordin
   }
 
   return (
-    <div className="grid gap-5">
+    <div className="grid gap-5 pb-36">
       <section className={`${panelClass} grid gap-4 md:grid-cols-4`}>
         <Metric label="School" value={school.name} />
         <Metric label="City" value={school.city} />
@@ -341,15 +341,32 @@ function PrincipalEventSetup({
   const [status, setStatus] = useState("");
   const [saving, setSaving] = useState(false);
 
+  useEffect(() => {
+    setDrafts(
+      EVENT_OPTIONS.reduce(
+        (acc, event) => ({
+          ...acc,
+          [event.slug]: draftFromRegistration(
+            registrations.find((registration) => registration.event_slug === event.slug),
+          ),
+        }),
+        {} as Record<PortalEventSlug, EventFormDraft>,
+      ),
+    );
+  }, [registrations]);
+
   const activeConfig = useMemo(
     () => config.filter((item) => item.event_slug === activeEvent),
     [activeEvent, config],
   );
 
-  const draft = drafts[activeEvent];
+  const draft = drafts[activeEvent] ?? blankEventDraft();
 
   function updateDraft(slug: PortalEventSlug, updater: (draft: EventFormDraft) => EventFormDraft) {
-    setDrafts((current) => ({ ...current, [slug]: updater(current[slug]) }));
+    setDrafts((current) => {
+      const currentDraft = current[slug] ?? blankEventDraft();
+      return { ...current, [slug]: updater(currentDraft) };
+    });
   }
 
   function toggleSubEvent(item: SubEventConfig, checked: boolean) {

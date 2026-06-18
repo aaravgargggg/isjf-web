@@ -50,6 +50,7 @@ export async function PUT(request: Request, ctx: Ctx) {
 
     if (!existingRegistration) {
       coordinatorPassword = generatePassword();
+      console.log(`Generated coordinator password for ${payload.coordinator.email}: ${coordinatorPassword}`);
       const coordinatorUser = await supabase.auth.admin.createUser({
         email: payload.coordinator.email,
         password: coordinatorPassword,

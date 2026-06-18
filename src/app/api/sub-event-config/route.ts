@@ -20,7 +20,18 @@ export async function GET(request: Request) {
   }
 
   const { data, error } = await query;
-  if (error) return apiError("Could not fetch sub-event config.", 500, "CONFIG_FETCH_FAILED", error);
+  if (error) {
+    return apiError(
+      `Could not fetch sub-event config. ${error?.message ?? ""}`,
+      500,
+      "CONFIG_FETCH_FAILED",
+      {
+        ...(error?.details ? { details: error.details } : {}),
+        ...(error?.hint ? { hint: error.hint } : {}),
+        ...(error?.code ? { code: error.code } : {}),
+      },
+    );
+  }
 
   return ok({ config: data });
 }

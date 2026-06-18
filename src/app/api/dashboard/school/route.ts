@@ -24,7 +24,18 @@ export async function GET(request: Request) {
       .eq("id", session.school_id)
       .single();
 
-    if (error) return apiError("Could not fetch dashboard data.", 500, "DASHBOARD_FETCH_FAILED", error);
+    if (error) {
+      return apiError(
+        `Could not fetch dashboard data. ${error?.message ?? ""}`,
+        500,
+        "DASHBOARD_FETCH_FAILED",
+        {
+          ...(error?.details ? { details: error.details } : {}),
+          ...(error?.hint ? { hint: error.hint } : {}),
+          ...(error?.code ? { code: error.code } : {}),
+        },
+      );
+    }
 
     if (session.role === "coordinator") {
       school.event_registrations = school.event_registrations?.filter(

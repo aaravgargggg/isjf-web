@@ -375,6 +375,9 @@ VALUES
   )
 ON CONFLICT (event_slug, sub_event_key) DO NOTHING;
 
+GRANT USAGE ON SCHEMA public TO service_role;
+GRANT SELECT ON public.schools TO service_role;
+
 -- Optional main admin seed:
 -- 1. Create the user in Supabase Auth with MAIN_ADMIN_EMAIL.
 -- 2. Then run:

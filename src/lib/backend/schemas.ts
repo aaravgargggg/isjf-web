@@ -7,7 +7,7 @@ const text = z.string().trim().min(1);
 const optionalText = z.string().trim().optional().nullable();
 
 export const registrationSchema = z.object({
-  school: z.object({
+  schools: z.object({
     name: text,
     branch: optionalText,
     full_address: text,
