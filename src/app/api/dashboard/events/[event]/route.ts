@@ -110,7 +110,7 @@ export async function PUT(request: Request, ctx: Ctx) {
         slot_index: participant.slot_index,
         participant_name: stripHtml(participant.participant_name),
         class: stripHtml(participant.class),
-        section: participant.section ? stripHtml(participant.section) : null,
+        section: null,
       }));
 
       const { error: participantError } = await supabase.from("participants").insert(participants);

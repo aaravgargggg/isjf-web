@@ -38,32 +38,46 @@ export async function POST(request: Request) {
   if (error || !data.user) return apiError("Invalid email or password.", 401, "INVALID_CREDENTIALS");
 
   const admin = createSupabaseAdminClient();
-  const { data: profile } = await admin
+  const { data: profile, error: profileError } = await admin
     .from("profiles")
     .select("role, school_id, event_slug")
     .eq("id", data.user.id)
     .single();
 
+  if (profileError || !profile?.role) {
+    return apiError(
+      "Your account is not configured for access. Contact support.",
+      403,
+      "PROFILE_NOT_FOUND",
+    );
+  }
+
+  const redirectTo =
+    profile.role === "principal"
+      ? "/principal"
+      : profile.role === "coordinator"
+        ? "/coordinator"
+        : profile.role === "event_admin"
+          ? `/admin/${profile.event_slug}`
+          : profile.role === "main_admin"
+            ? "/admin"
+            : "/login";
+
   const response = NextResponse.json(
     {
       user: { id: data.user.id, email: data.user.email },
       profile,
-      redirectTo:
-        profile?.role === "principal"
-          ? "/principal"
-          : profile?.role === "coordinator"
-            ? "/coordinator"
-            : profile?.role === "event_admin"
-              ? `/admin/${profile.event_slug}`
-              : "/admin",
+      redirectTo,
     },
   );
 
   cookiesToSet.forEach(({ name, value, options }) => {
     response.cookies.set(name, value, {
       ...options,
+      path: options?.path ?? "/",
       httpOnly: true,
-      sameSite: "strict",
+      sameSite: "lax",
+      secure: process.env.NODE_ENV === "production",
     });
   });
 

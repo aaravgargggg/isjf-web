@@ -25,8 +25,8 @@ export default function LoginForm() {
         method: "POST",
         body: JSON.stringify({ email, password }),
       });
-      router.push(response.redirectTo);
-      router.refresh();
+      // Use a full page navigation to ensure server-set auth cookies are sent and middleware sees them
+      window.location.assign(response.redirectTo);
     } catch (error) {
       setStatus((error as Error).message);
     } finally {

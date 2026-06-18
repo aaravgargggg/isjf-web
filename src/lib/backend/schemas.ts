@@ -33,13 +33,12 @@ export const dashboardEventSchema = z.object({
               slot_index: z.number().int().positive(),
               participant_name: text,
               class: text,
-              section: optionalText,
             }),
           )
           .min(1),
       }),
     )
-    .min(1),
+    .min(0),
 });
 
 export const participantPatchSchema = z.object({
